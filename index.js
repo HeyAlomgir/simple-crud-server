@@ -1,6 +1,6 @@
 const express = require('express');
 const app = express()
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const cors = require("cors");
 const port = process.env.PORT || 5000;
 
@@ -40,10 +40,42 @@ const run=async()=>{
         })
 
 
+        app.get(`/users/:id`, async(req,res)=>{
+            const id = req.params.id;
+            console.log("userId",id);
+            const query ={
+                _id: new ObjectId (id)
+
+            };
+            const user = await userCollection.findOne(query);
+           if (!user) {
+            return res.status(404).send({ message: "User not found" });
+        }
+            res.send(user) 
+        })
+
+            app.post("/users",async(req,res)=>{
+                const newUser = req.body;
+
+                const result = await userCollection.insertOne(newUser);
+                res.send(result)
+            })
+
+
+            app.delete('/users/:id',async(req,res)=>{
+                const id = req.params.id;
+                const query = {
+                    _id :new ObjectId (id)
+                }
+                const result = await userCollection.deleteOne(query);
+                res.send(result);
+            })
+
+
         await client.db("admin").command({ping:1});
        console.log("Pinged your deployment. You successfully connected to MongoDB!");
-    } catch(error){
-        console.log(error);
+    } catch (error) {
+        res.status(500).send({ message: "Error fetching user" });
     }
 }
 
